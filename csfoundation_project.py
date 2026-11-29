@@ -46,7 +46,7 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
     base_build_dir = base_target_dir / Path("build")
     deploy_archives_dir = base_target_dir / Path("deploy-archives")
     common_repo_ref = "main"
-    cscmake_version = "1.1.0"
+    cscmake_version = "1.2.0-rc1"
     build_config = BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID
 
     repos: RepoRefBuildPublishConfigDict = {
@@ -69,7 +69,7 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
         name="csfoundation",
         # staggered weekly run (UTC), one project at a time in the build-train order (no shared runners)
         schedule=Cron.weekly(DayOfWeek.MON, hour=3, minute=35),
-        version="0.1.1",
+        version="0.2.0",
         base_install_dir=base_install_dir,
         additional_files_list=[Path("csfoundation_config.py")],
         repo_dependencies_dict=library_dependencies,
