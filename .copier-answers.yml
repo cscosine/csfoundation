@@ -1,11 +1,11 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.2.3
+_commit: v1.4.0
 _src_path: gh:cscosine/cs-project-template
 claude_plugins:
 - cscmake
 - csorchestrator
 - csfoundation
-csorchestrator_version: v0.1.2
+csorchestrator_version: feature/tidy-coverage
 description: 'The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation'
 kind: project
 project_name: csfoundation
