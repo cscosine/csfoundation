@@ -93,7 +93,7 @@ def install_csfoundation_build_dependencies(
         git_repo="third_party_base_libs",
         project_name="third_party_base_libs",
         project_version="0.1.2",
-        release_tag="v0.1.2-rc1",
+        release_tag="v0.1.2",
     )
 
     csqt6_provider = ManifestGithub(

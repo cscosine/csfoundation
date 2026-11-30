@@ -46,7 +46,7 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
     base_build_dir = base_target_dir / Path("build")
     deploy_archives_dir = base_target_dir / Path("deploy-archives")
     common_repo_ref = "main"
-    cscmake_version = "1.2.0-rc1"
+    cscmake_version = "1.2.0"
     build_config = BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID
 
     repos: RepoRefBuildPublishConfigDict = {
