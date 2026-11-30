@@ -366,17 +366,17 @@ jobs:
     steps:
     - name: Repo git self-checkout
       uses: actions/checkout@v6
-    - name: csCMake v1.3.0-rc1 release download tar.gz
+    - name: csCMake v1.3.0-rc2 release download tar.gz
       uses: robinraju/release-downloader@v1.13
       with:
         repository: cscosine/csCMake
-        tag: v1.3.0-rc1
-        fileName: csCMake-1.3.0-rc1.tar.gz
+        tag: v1.3.0-rc2
+        fileName: csCMake-1.3.0-rc2.tar.gz
         out-file-path: _csw
-    - name: csCMake v1.3.0-rc1 release extract tar.gz
+    - name: csCMake v1.3.0-rc2 release extract tar.gz
       run: |-
-        tar -xzf _csw/csCMake-1.3.0-rc1.tar.gz -C _csw
-        rm -f _csw/csCMake-1.3.0-rc1.tar.gz
+        tar -xzf _csw/csCMake-1.3.0-rc2.tar.gz -C _csw
+        rm -f _csw/csCMake-1.3.0-rc2.tar.gz
       shell: bash
     - name: csCore Git clone/pull-ff
       uses: actions/checkout@v6
