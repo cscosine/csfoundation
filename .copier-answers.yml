@@ -5,7 +5,7 @@ claude_plugins:
 - cscmake
 - csorchestrator
 - csfoundation
-csorchestrator_version: feature/tidy-coverage
+csorchestrator_version: v0.1.3-rc1
 description: 'The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation'
 kind: project
 project_name: csfoundation
