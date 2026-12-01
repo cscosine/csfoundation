@@ -947,6 +947,7 @@ jobs:
     - name: project .venv
       run: |-
         ./setup.sh
+      id: cs_project_venv
       if: (matrix.os == 'linux' && matrix.os_version == 'ubuntu24.04' && matrix.architecture == 'x64' && matrix.architecture_variant == 'generic' && matrix.compiler == 'clang' && matrix.compiler_version == 'default' && matrix.generator == 'ninjamulticonfig')
       shell: bash
     - name: csCore quality checks
@@ -977,12 +978,12 @@ jobs:
             for e in errors_list:
                 print(e)
             sys.exit("ERROR: quality checks")
-      if: (matrix.os == 'linux' && matrix.os_version == 'ubuntu24.04' && matrix.architecture == 'x64' && matrix.architecture_variant == 'generic' && matrix.compiler == 'clang' && matrix.compiler_version == 'default' && matrix.generator == 'ninjamulticonfig')
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       shell: python
       env:
         PYTHONPATH: ${{ github.workspace }}
     - name: 'csCore quality checks: coverage report'
-      if: '!cancelled() && ((matrix.os == ''linux'' && matrix.os_version == ''ubuntu24.04'' && matrix.architecture == ''x64'' && matrix.architecture_variant == ''generic'' && matrix.compiler == ''clang'' && matrix.compiler_version == ''default'' && matrix.generator == ''ninjamulticonfig''))'
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       uses: actions/upload-artifact@v7
       with:
         name: csfoundation-0.3.0-csv1-${{ matrix.os }}-${{ matrix.os_version }}-${{ matrix.architecture }}-${{ matrix.architecture_variant }}-${{ matrix.compiler }}-${{ matrix.compiler_version }}-${{ matrix.generator }}-csCore-coverage
@@ -1018,12 +1019,12 @@ jobs:
             for e in errors_list:
                 print(e)
             sys.exit("ERROR: quality checks")
-      if: (matrix.os == 'linux' && matrix.os_version == 'ubuntu24.04' && matrix.architecture == 'x64' && matrix.architecture_variant == 'generic' && matrix.compiler == 'clang' && matrix.compiler_version == 'default' && matrix.generator == 'ninjamulticonfig')
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       shell: python
       env:
         PYTHONPATH: ${{ github.workspace }}
     - name: 'csLie quality checks: coverage report'
-      if: '!cancelled() && ((matrix.os == ''linux'' && matrix.os_version == ''ubuntu24.04'' && matrix.architecture == ''x64'' && matrix.architecture_variant == ''generic'' && matrix.compiler == ''clang'' && matrix.compiler_version == ''default'' && matrix.generator == ''ninjamulticonfig''))'
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       uses: actions/upload-artifact@v7
       with:
         name: csfoundation-0.3.0-csv1-${{ matrix.os }}-${{ matrix.os_version }}-${{ matrix.architecture }}-${{ matrix.architecture_variant }}-${{ matrix.compiler }}-${{ matrix.compiler_version }}-${{ matrix.generator }}-csLie-coverage
@@ -1059,12 +1060,12 @@ jobs:
             for e in errors_list:
                 print(e)
             sys.exit("ERROR: quality checks")
-      if: (matrix.os == 'linux' && matrix.os_version == 'ubuntu24.04' && matrix.architecture == 'x64' && matrix.architecture_variant == 'generic' && matrix.compiler == 'clang' && matrix.compiler_version == 'default' && matrix.generator == 'ninjamulticonfig')
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       shell: python
       env:
         PYTHONPATH: ${{ github.workspace }}
     - name: 'csCamera quality checks: coverage report'
-      if: '!cancelled() && ((matrix.os == ''linux'' && matrix.os_version == ''ubuntu24.04'' && matrix.architecture == ''x64'' && matrix.architecture_variant == ''generic'' && matrix.compiler == ''clang'' && matrix.compiler_version == ''default'' && matrix.generator == ''ninjamulticonfig''))'
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
       uses: actions/upload-artifact@v7
       with:
         name: csfoundation-0.3.0-csv1-${{ matrix.os }}-${{ matrix.os_version }}-${{ matrix.architecture }}-${{ matrix.architecture_variant }}-${{ matrix.compiler }}-${{ matrix.compiler_version }}-${{ matrix.generator }}-csCamera-coverage
