@@ -54,7 +54,9 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
         "csCore": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
         "csLie": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
         "csCamera": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
-        "csVisOpenGL": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
+        "csVisOpenGL": RepoRefBuildPublishConfig(
+            "feature/v0-stabilize", BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID
+        ),
     }
 
     # convert to dict[str, set(str)]

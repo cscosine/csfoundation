@@ -404,7 +404,7 @@ jobs:
       with:
         repository: cscosine/csVisOpenGL.git
         path: _csw/csVisOpenGL
-        ref: main
+        ref: feature/v0-stabilize
         fetch-depth: '1'
     - name: Run command install the OpenMP runtime of clang
       run: |-
