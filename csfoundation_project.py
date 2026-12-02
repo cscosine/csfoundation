@@ -54,9 +54,7 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
         "csCore": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
         "csLie": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
         "csCamera": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
-        "csVisOpenGL": RepoRefBuildPublishConfig(
-            "feature/v0-stabilize", BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID
-        ),
+        "csVisOpenGL": RepoRefBuildPublishConfig(common_repo_ref, BuildConfig.DEBUG_RELEASE_RELWITHDEBINFO_PARANOID),
     }
 
     # convert to dict[str, set(str)]
@@ -72,7 +70,7 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
         name="csfoundation",
         # staggered weekly run (UTC), one project at a time in the build-train order (no shared runners)
         schedule=Cron.weekly(DayOfWeek.MON, hour=3, minute=35),
-        version="0.3.0",
+        version="0.4.0",
         base_install_dir=base_install_dir,
         additional_files_list=[Path("csfoundation_config.py")],
         repo_dependencies_dict=library_dependencies,
