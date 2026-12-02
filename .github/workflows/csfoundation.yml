@@ -1073,3 +1073,44 @@ jobs:
           _csw/quality-reports/csCamera-coverage
         overwrite: true
         if-no-files-found: ignore
+    - name: csVisOpenGL quality checks
+      run: |-
+        import os
+        import sys
+        from pathlib import Path
+        from typing import cast
+
+        from csorchestratorsdk.portable.quality_checks import run_quality_checks
+
+        source_dir = Path('_csw/csVisOpenGL')
+        name = 'csVisOpenGL'
+        variant = 'csv1-${{ matrix.os }}-${{ matrix.os_version }}-${{ matrix.architecture }}-${{ matrix.architecture_variant }}-${{ matrix.compiler }}-${{ matrix.compiler_version }}-${{ matrix.generator }}'
+        reports_dir = Path('_csw/quality-reports')
+
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        errors_list = run_quality_checks(
+            source_dir=Path(source_dir),
+            name=name,
+            variant=variant,
+            project_dir=Path.cwd(),
+            reports_dir=Path(reports_dir),
+            summary_file=Path(summary) if summary else None,
+        )
+
+        if len(errors_list) > 0:
+            for e in errors_list:
+                print(e)
+            sys.exit("ERROR: quality checks")
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
+      shell: python
+      env:
+        PYTHONPATH: ${{ github.workspace }}
+    - name: 'csVisOpenGL quality checks: coverage report'
+      if: '!cancelled() && steps.cs_project_venv.outcome == ''success'''
+      uses: actions/upload-artifact@v7
+      with:
+        name: csfoundation-0.3.0-csv1-${{ matrix.os }}-${{ matrix.os_version }}-${{ matrix.architecture }}-${{ matrix.architecture_variant }}-${{ matrix.compiler }}-${{ matrix.compiler_version }}-${{ matrix.generator }}-csVisOpenGL-coverage
+        path: |-
+          _csw/quality-reports/csVisOpenGL-coverage
+        overwrite: true
+        if-no-files-found: ignore

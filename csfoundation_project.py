@@ -151,9 +151,8 @@ def create_orchestrator() -> OptionalOrchestratorWithReport:
     # single return point
     # ----------------------------------------------------------------
     # last: the quality checks of csCMake (tidy, coverage, sanitize) of the libraries, in Ubuntu 24.04 x64 Clang (the
-    # project's .venv first: ./setup.sh); csVisOpenGL not yet (its clang-tidy errors, no tests)
-    quality_repos = [repo for repo in built_first_party_libs if repo != "csVisOpenGL"]
-    check_repos_quality(orchestrator=o, base_target_dir=base_target_dir, repos=quality_repos)
+    # project's .venv first: ./setup.sh)
+    check_repos_quality(orchestrator=o, base_target_dir=base_target_dir, repos=built_first_party_libs)
 
     if report.has_errors():
         return OptionalOrchestratorWithReport.create_report(report)
