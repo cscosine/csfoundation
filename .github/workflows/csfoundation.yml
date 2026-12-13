@@ -16,48 +16,60 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - variant: csv1-linux-ubuntu22.04-x64-generic-clang-default-ninjamulticonfig
-            runner: ubuntu-22.04
-            multi_config: true
-            openmp: "true"
-          - variant: csv1-linux-ubuntu22.04-arm64-generic-clang-default-ninja
-            runner: ubuntu-22.04-arm
-            multi_config: false
-            openmp: "true"
-          - variant: csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig
-            runner: ubuntu-24.04
-            multi_config: true
-            openmp: "true"
-          - variant: csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja
-            runner: ubuntu-24.04-arm
-            multi_config: false
-            openmp: "true"
-          - variant: csv1-linux-ubuntu26.04-x64-generic-clang-default-ninjamulticonfig
-            runner: ubuntu-26.04
-            multi_config: true
-            openmp: "true"
-          - variant: csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninja
-            runner: ubuntu-26.04-arm
-            multi_config: false
-            openmp: "true"
           - variant: csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninjamulticonfig
             runner: ubuntu-22.04
             multi_config: true
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu22.04-x64-generic-clang-default-ninjamulticonfig
+            runner: ubuntu-22.04
+            multi_config: true
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-linux-ubuntu22.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-22.04-arm
             multi_config: false
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu22.04-arm64-generic-clang-default-ninja
+            runner: ubuntu-22.04-arm
+            multi_config: false
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig
             runner: ubuntu-24.04
             multi_config: true
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig
+            runner: ubuntu-24.04
+            multi_config: true
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-linux-ubuntu24.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-24.04-arm
             multi_config: false
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja
+            runner: ubuntu-24.04-arm
+            multi_config: false
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninjamulticonfig
             runner: ubuntu-26.04
             multi_config: true
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu26.04-x64-generic-clang-default-ninjamulticonfig
+            runner: ubuntu-26.04
+            multi_config: true
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-linux-ubuntu26.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-26.04-arm
             multi_config: false
+            system_packages: "true"
+          - variant: csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninja
+            runner: ubuntu-26.04-arm
+            multi_config: false
+            system_packages: "true"
+            apt: libomp-dev
           - variant: csv1-macos-macos15-arm64-generic-appleclang-default-ninjamulticonfig
             runner: macos-15
             multi_config: true
@@ -111,10 +123,6 @@ jobs:
           ref: feature/csorchestrator-1.0
           path: _csw/src/csCamera
           fetch-depth: "1"
-      - name: Install libomp-dev
-        if: "${{ matrix.openmp }}"
-        shell: bash
-        run: "sudo apt-get update && sudo apt-get install -y libomp-dev"
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -156,6 +164,10 @@ jobs:
               }
             }
         run: "csorchestrator-ci provide --variant ${{ matrix.variant }} --workspace _csw"
+      - name: Install system packages
+        if: "${{ matrix.system_packages }}"
+        shell: bash
+        run: "csorchestrator-ci system --variant ${{ matrix.variant }} --workspace _csw --apt ${{ matrix.apt }}"
       - name: "csCore: configure (multi-config)"
         if: "${{ matrix.multi_config }}"
         shell: bash
@@ -424,7 +436,7 @@ jobs:
                 "third_party_base_libs": "0.2.0-rc1"
               },
               "packages": {
-                "csCore": {"kind": "binaries", "depends": [], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}, {"provider": "third_party_base_libs", "package": "fmt"}, {"provider": "third_party_base_libs", "package": "fmt-eigen"}, {"provider": "third_party_base_libs", "package": "libassert"}, {"provider": "third_party_base_libs", "package": "Catch2"}, {"provider": "third_party_base_libs", "package": "NamedType"}, {"provider": "third_party_base_libs", "package": "tl-expected"}]},
+                "csCore": {"kind": "binaries", "depends": [], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}, {"provider": "third_party_base_libs", "package": "fmt"}, {"provider": "third_party_base_libs", "package": "fmt-eigen"}, {"provider": "third_party_base_libs", "package": "libassert"}, {"provider": "third_party_base_libs", "package": "Catch2"}, {"provider": "third_party_base_libs", "package": "NamedType"}, {"provider": "third_party_base_libs", "package": "tl-expected"}], "system": [{"apt": ["libomp-dev"], "when": {"compiler": ["clang"]}}]},
                 "csLie": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}]},
                 "csCamera": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}]}
               },

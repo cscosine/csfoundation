@@ -36,7 +36,8 @@ pre-commit run --all-files                                       # also checks t
 2. The provider: the version in `p.provider("third_party_base_libs", version=...)`, one with a GitHub release. A release
    of this machine instead: `[providers.third_party_base_libs] folder = "..."` in `cs-workspace.local.toml` (ignored by
    git, never in the workflow).
-3. `libomp-dev` for clang on Ubuntu: the step `ClangOpenMP` of the recipe (installed on a runner, looked for locally).
+3. A package of Ubuntu a library needs: `.system(apt=[...])` where the library is declared (`when=On(...)`: for some
+   builds only); its consumers get it from the release. `use=Use.BUILD_ONLY` or `Use.TEST`: they do not.
 4. Regenerate the workflow; review its diff.
 5. Update [`README.md`](../../../README.md) (libraries, graph) and the `csfoundation-libs` skill
    ([`agent-plugin/skills/csfoundation-libs/SKILL.md`](../../../agent-plugin/skills/csfoundation-libs/SKILL.md)).

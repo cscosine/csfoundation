@@ -113,10 +113,10 @@ variant and publishes the GitHub release of that tag.
 
 ### What a run does
 
-1. **Checkouts**: csCMake (the tag of the recipe) into `<workspace>/src/csCMake`, where the libraries' presets find it,
+1. **System packages** (Ubuntu): csCore uses OpenMP and clang needs `libomp-dev`. A local run stops here with the command
+   to install what is missing; a runner installs it, before the builds.
+2. **Checkouts**: csCMake (the tag of the recipe) into `<workspace>/src/csCMake`, where the libraries' presets find it,
    and every library into `<workspace>/src/<name>`.
-2. **OpenMP of clang** (Ubuntu, clang): csCore uses OpenMP and clang needs `libomp-dev`. A runner installs it; a local
-   run stops with the command to install it when it is missing.
 3. **Packages of third_party_base_libs**: the ones the recipe names and those they depend on, for the variant, from its
    GitHub release into `<workspace>/downloads`, then unpacked into `<workspace>/libs/<variant>/<package>`.
 4. **Builds**, in every variant, each library after the ones it depends on: configure, then build, install and test each
