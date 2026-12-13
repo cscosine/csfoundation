@@ -1,83 +1,48 @@
 ---
 name: csfoundation-orchestrator-recipe
 description: >-
-  Manages, audits, and maintains the csfoundation build recipe for the cscosine
-  base C++ libraries (csCore, csLie, csCamera, csVisOpenGL, built with csCMake)
-  powered by csorchestrator. Use when inspecting or updating the base-libraries
-  build pipeline, validating recipe consistency (extra files, versions,
-  repositories, providers), re-generating the GitHub Actions CI workflow, or
-  running pre-commit and quality checks.
+  Changes and checks the csfoundation recipe (csorchestrator 1.0, its project API):
+  the base C++ libraries csCore, csLie, csCamera, their refs, configurations and
+  dependencies, the release of third_party_base_libs they are built on, the system
+  packages; re-generating the GitHub Actions workflow; running the checks. Use when
+  inspecting or updating the csfoundation build.
 ---
 
-# csfoundation Orchestrator Recipe Management
+# csfoundation recipe
 
 ## Overview
 
-csfoundation is a distribution: its recipe checks out the four first-party libraries, downloads their precompiled
-dependencies from other releases (its providers), builds them on every platform and publishes them as one release
-(packages + `csfoundation-<version>.csOrchestratorManifest`). How a project uses csorchestrator in general: the
-`csorchestrator-usage` skill of the `csorchestrator` plugin (`cscosine` marketplace).
+[`csfoundation_project.py`](../../../csfoundation_project.py) is the recipe: csorchestrator 1.0's project API
+(`csorchestrator.api.project`). csCMake is a repository as the others, checked out, not built. The packages of
+third_party_base_libs come from its GitHub release `v<version>` (`p.provider(...)`). The variants are csorchestrator's
+default ones. The version is the one of `pyproject.toml`; pushing its tag builds and publishes the release.
 
-## The files
+csVisOpenGL is not in the recipe: it needs csqt6 on csorchestrator 1.0.
 
-- [`csfoundation_project.py`](../../../csfoundation_project.py): the recipe: the libraries and their refs (`repos`,
-  `RepoRefBuildPublishConfig("main", BuildConfig...)`), the csCMake release (`cscmake_version`), the version and the
-  weekly slot (`create_default_orchestrator`), the deployments of the csVisOpenGL sample and their smoke test.
-- [`csfoundation_config.py`](../../../csfoundation_config.py): shipped in the release (`additional_files_list`) for
-  the consumers, who load it from their `dependencies/` folder:
-  - `LIBRARY_LIST`, `LIBRARY_DEPENDENCIES` (first-party edges: csLie, csCamera, csVisOpenGL → csCore),
-    `LIBRARY_DEPENDENCIES_DEV`;
-  - `install_requirements()`: Ubuntu packages (`libomp-dev` always, the OpenGL packages only with csVisOpenGL);
-  - `install_csfoundation_build_dependencies()`: the providers (`ManifestGithub`: third_party_base_libs and csqt6, at
-    their release tags) and, per library, what it needs from each (`external_dependencies`, `..._dev` for the tests:
-    Catch2; csVisOpenGL → csqt6 `qt6` with the `qt6_mapping` function of csqt6);
-  - `auto_install_csorchestrator_managed_libraries()`: the entry point a consumer's recipe calls (through its
-    `dependencies/csfoundation_config.py`): the dependencies above, then the requested csfoundation packages.
-- `dependencies/`: the providers' manifests and configs, downloaded by the recipe: never edited by hand.
-- `csorchestratorsdk/portable/`, `.github/workflows/csfoundation.yml`: generated.
-
-**Consistency checks (fail loudly, report to the user rather than guess):**
-
-- Every path in `additional_files_list` exists.
-- The version in `create_default_orchestrator(version=...)` matches `pyproject.toml` at release time (the release
-  commit sets both).
-- Every library in `repos` is in `LIBRARY_LIST`, and `LIBRARY_DEPENDENCIES` matches the `cs_find_package` calls of
-  the libraries' `CMakeLists.txt` (e.g. csLie finds csCore).
-- The provider tags in `csfoundation_config.py` are released (a missing release fails every command of the recipe,
-  which downloads the manifests first).
-
-## Local execution policy
-
-Do not run the recipe (`./csfoundation_project.py`): it builds every library for the whole pipeline. Use
-`./csfoundation_project.py describe`, `pytest`, and CI (a tag build is the test of a release; a feature branch:
-`gh workflow run csfoundation.yml --ref feature/<topic>`).
-
-## Regenerating the workflow
-
-After any change of `csfoundation_project.py` or `csfoundation_config.py`:
+## Commands
 
 ```bash
-./csfoundation_project.py generate-github-workflow
-git diff .github/workflows/csfoundation.yml
+csorchestrator --recipe csfoundation_project.py describe         # what each step does
+csorchestrator --recipe csfoundation_project.py run              # this machine's variants; the others: the workflow's
+csorchestrator --recipe csfoundation_project.py generate github  # the workflow, after a change
+pre-commit run --all-files                                       # also checks the workflow is current
 ```
 
-Commit the recipe, the workflow, `dependencies/` and `csorchestratorsdk/` together.
+## Changing the recipe
 
-## Quality checks
-
-```bash
-pre-commit run --all-files
-```
-
-## Documentation
-
-When the libraries, their dependencies, the providers or the version change, update `README.md` (included libraries,
-dependencies, graph) and the `csfoundation-libs` skill (`agent-plugin/skills/csfoundation-libs/SKILL.md`).
+1. A dependency: what a library's `cs_find_package` calls find is in its `depends_on`: a library of this recipe, or
+   packages of the provider by name (`tpl["eigen3"]`); `use=Use.TEST` for its tests only. What those depend on comes
+   with them.
+2. The provider: the version in `p.provider("third_party_base_libs", version=...)`, one with a GitHub release. A release
+   of this machine instead: `[providers.third_party_base_libs] folder = "..."` in `cs-workspace.local.toml` (ignored by
+   git, never in the workflow).
+3. `libomp-dev` for clang on Ubuntu: the step `ClangOpenMP` of the recipe (installed on a runner, looked for locally).
+4. Regenerate the workflow; review its diff.
+5. Update [`README.md`](../../../README.md) (libraries, graph) and the `csfoundation-libs` skill
+   ([`agent-plugin/skills/csfoundation-libs/SKILL.md`](../../../agent-plugin/skills/csfoundation-libs/SKILL.md)).
+6. `pre-commit run --all-files`.
 
 ## Common mistakes
 
-1. Running the full recipe locally.
-2. Changing the recipe without regenerating the workflow.
-3. A file in `additional_files_list` that does not exist: the release job fails.
-4. A dependency added in a library's `CMakeLists.txt` but not in `csfoundation_config.py`: the package is not
-   downloaded in CI, the configure fails with `find_package` errors.
+1. Changing the recipe or the version without regenerating the workflow (the pre-commit hook fails).
+2. A package a library finds without `depends_on`: it is not downloaded, the configure fails.

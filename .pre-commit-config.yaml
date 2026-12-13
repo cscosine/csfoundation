@@ -74,6 +74,15 @@ repos:
       - id: actionlint
 
   # --- project: begin (this repository's own hooks, between the two markers) ---
+  - repo: local
+    hooks:
+      - id: workflow
+        name: The GitHub workflow, regenerated
+        # the venv's csorchestrator (./setup.sh); --check fails when the file was out of date (now rewritten)
+        entry: csorchestrator --recipe csfoundation_project.py generate github --check
+        language: system
+        files: ^(csfoundation_project\.py|pyproject\.toml|\.github/workflows/csfoundation\.yml)$
+        pass_filenames: false
   # --- project: end ---
 
   # the final check, always last (template)

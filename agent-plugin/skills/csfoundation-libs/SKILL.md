@@ -18,7 +18,7 @@ the needs below, use the library: one concern, one place.
 | asserts | csCore `assert` (libassert) | `csCore/assert/Assert.hpp`: `CS_ASSERT`, `CS_DEBUG_ASSERT`, `CS_ASSUME`, `CS_PANIC`, `CS_UNREACHABLE`, `*_VAL` forms |
 | per-configuration assert levels of a project | csCore `assert` | CMake `cs_assert_generate_project(<project> <namespace>)` → `<namespace>::<project>Assert`, header `<project>/<project>Assert.hpp`, macros `<PROJECT>_ASSERT_<LEVEL>` (`RELEASE`, `RELWITHDEBINFO`, `DEBUG`, `PARANOID`, `SAFE_MATH`); defaults per configuration with `cs_assert_set_default_on_for_config` |
 | string formatting (fmt) | csCore `format`; Eigen types: `formatEigen` | `csCore/format/Format.hpp` (and `Core`, `Ranges`, `Chrono`, `Std`, ...: the fmt headers); `csCore/formatEigen/FormatEigen.hpp` |
-| `expected`, `optional` (C++17) | csCore `language` (tl-expected, tl-optional) | `csCore/language/Expected.hpp`, `Optional.hpp`: `csCore::language::expected`, `optional` |
+| `expected`, `optional` (C++17) | csCore `language` (tl-expected, `std::optional`) | `csCore/language/Expected.hpp`, `Optional.hpp`: `csCore::language::expected`, `optional` |
 | strong types | csCore `namedType` (NamedType) | `csCore/namedType/NamedType.hpp`: `csCore::namedType::NamedType<...>` |
 | angles | csCore `math` | `csCore/math/Angles.hpp`: `degToRad`, `radToDeg`, `wrapToPi`, `angleDistance` |
 | Eigen checks | csCore `eigenUtils` | `RotationMatrix.hpp` (`isValidRotationMatrix2D/3D`), `IsometryMatrix.hpp`, `MatrixShape.hpp` |
