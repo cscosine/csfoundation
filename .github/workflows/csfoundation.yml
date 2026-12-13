@@ -43,6 +43,7 @@ jobs:
             multi_config: true
             system_packages: "true"
             apt: libomp-dev
+            quality: "true"
           - variant: csv1-linux-ubuntu24.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-24.04-arm
             multi_config: false
@@ -408,6 +409,47 @@ jobs:
           compression-level: "0"
           overwrite: true
           retention-days: "7"
+      - name: Install clang-tidy 20.1.0
+        if: "${{ matrix.quality }}"
+        shell: bash
+        run: python -m pip install clang-tidy==20.1.0
+      - name: "csCore: quality (tidy, coverage, sanitize)"
+        if: "${{ matrix.quality }}"
+        id: quality
+        shell: bash
+        run: "csorchestrator-ci quality --repo csCore --variant ${{ matrix.variant }} --source _csw/src/csCore --build _csw/build/v1lu24.04x64gcdnm/csCore --checks tidy coverage sanitize --clang-tidy 20.1.0"
+      - name: Upload coverage report of csCore
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-csCore
+          path: _csw/build/v1lu24.04x64gcdnm/csCore/coverage/html
+          if-no-files-found: ignore
+          overwrite: true
+      - name: "csLie: quality (tidy, coverage, sanitize)"
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        shell: bash
+        run: "csorchestrator-ci quality --repo csLie --variant ${{ matrix.variant }} --source _csw/src/csLie --build _csw/build/${{ matrix.variant }}/csLie --checks tidy coverage sanitize --clang-tidy 20.1.0"
+      - name: Upload coverage report of csLie
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-csLie
+          path: "_csw/build/${{ matrix.variant }}/csLie/coverage/html"
+          if-no-files-found: ignore
+          overwrite: true
+      - name: "csCamera: quality (tidy, coverage, sanitize)"
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        shell: bash
+        run: "csorchestrator-ci quality --repo csCamera --variant ${{ matrix.variant }} --source _csw/src/csCamera --build _csw/build/${{ matrix.variant }}/csCamera --checks tidy coverage sanitize --clang-tidy 20.1.0"
+      - name: Upload coverage report of csCamera
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-csCamera
+          path: "_csw/build/${{ matrix.variant }}/csCamera/coverage/html"
+          if-no-files-found: ignore
+          overwrite: true
   release:
     name: Assemble release
     needs:
@@ -425,6 +467,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: _csw/release
+          pattern: "csv1-*"
       - name: Assemble release 0.5.0-rc1 (check and merge)
         shell: bash
         env:

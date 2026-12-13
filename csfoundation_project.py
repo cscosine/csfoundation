@@ -15,6 +15,7 @@ from csorchestrator.api.recipe import Recipe
 from csorchestrator.backends.github_workflow import FromGit
 from csorchestrator.domain.package import Use
 from csorchestrator.domain.platform import Compiler
+from csorchestrator.domain.quality import Check
 from csorchestrator.domain.system import On
 from csorchestrator.toolbox import cscmake
 from csorchestrator.toolbox.cscmake import DEBUG, PARANOID, REL_WITH_DEB_INFO, RELEASE, BuildFolders, CsCMake
@@ -27,6 +28,8 @@ CSCMAKE_REF = "v1.4.0-rc3"
 BRANCH = "feature/csorchestrator-1.0"
 """The libraries on csCMake's ``src`` layouts: a branch of each until the move to 1.0 is merged."""
 CONFIGURATIONS = (DEBUG, RELEASE, REL_WITH_DEB_INFO, PARANOID)
+CHECKS = (Check.TIDY, Check.COVERAGE, Check.SANITIZE)
+"""On GitHub in one job, Ubuntu 24.04 x64 Clang; here with ``run -p quality``, of what is built."""
 
 
 def create_recipe() -> Recipe:
@@ -37,12 +40,12 @@ def create_recipe() -> Recipe:
     # Catch2 is not only for csCore's tests: its testUtils component, installed, is built on it
     cs_core = (
         p.repo("csCore", ref=BRANCH)
-        .build(CsCMake(*CONFIGURATIONS, folders=BuildFolders.SHORT))
+        .build(CsCMake(*CONFIGURATIONS, folders=BuildFolders.SHORT, checks=CHECKS))
         .depends_on(tpl["eigen3", "fmt", "fmt-eigen", "libassert", "Catch2", "NamedType", "tl-expected"])
         .system(apt=["libomp-dev"], when=On(compiler=Compiler.CLANG))  # OpenMP: gcc ships its own
         .publish()
     )
     for name in ("csLie", "csCamera"):
-        library = p.repo(name, ref=BRANCH).build(CsCMake(*CONFIGURATIONS))
+        library = p.repo(name, ref=BRANCH).build(CsCMake(*CONFIGURATIONS, checks=CHECKS))
         library.depends_on(cs_core, tpl["eigen3"]).depends_on(tpl["Catch2"], use=Use.TEST).publish()
     return p.recipe(profiles=standard_profiles(), csorchestrator=FromGit("next"))
