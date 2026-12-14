@@ -15,7 +15,8 @@ description: >-
 [`csfoundation_project.py`](../../../csfoundation_project.py) is the recipe: csorchestrator 1.0's project API
 (`csorchestrator.api.project`). csCMake is a repository as the others, checked out, not built. The packages of
 third_party_base_libs come from its GitHub release `v<version>` (`p.provider(...)`). The variants are csorchestrator's
-default ones. The version is the one of `pyproject.toml`; pushing its tag builds and publishes the release.
+default ones. The version is the one of `pyproject.toml`, the final one (never `-rc`): the tag `v<version>-rc1`
+builds and publishes a candidate, `v<version>` on the same commit publishes its files as the final.
 
 csVisOpenGL is not in the recipe: it needs csqt6 on csorchestrator 1.0.
 

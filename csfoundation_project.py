@@ -22,7 +22,7 @@ from csorchestrator.toolbox.cscmake import DEBUG, PARANOID, REL_WITH_DEB_INFO, R
 
 GIT = "https://github.com/cscosine"
 VERSION = tomllib.loads((Path(__file__).parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-"""The version of the release: the project's (``pyproject.toml``)."""
+"""The version of the release, the final one: the project's (``pyproject.toml``)."""
 CSCMAKE_REF = "v1.4.0-rc3"
 """The first csCMake with csCMake in ``<workspace>/src/csCMake`` (its ``src`` layouts)."""
 BRANCH = "feature/csorchestrator-1.0"
