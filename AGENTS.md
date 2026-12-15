@@ -9,8 +9,8 @@ Commands:
 
 - Setup: `./setup.sh` (Windows: `.\setup.ps1`), then `source .venv/bin/activate` (the pre-commit hooks run in it).
 - Checks: `pre-commit run --all-files`; tests: `pytest` (`--run-all`: every test, as CI).
-- Recipe: `python csfoundation_project.py` (local run), `python csfoundation_project.py generate-github-workflow`
-  after changing it.
+- Recipe: `csorchestrator --recipe csfoundation_project.py describe` (its steps), `run` (the variants of this machine;
+  `-p <profile>`, `--variant gcc`), `generate github` after changing it (a pre-commit hook does it too).
 
 Who owns which file (template: [cs-project-template](https://github.com/cscosine/cs-project-template); change it
 there, then `copier update --defaults`; never edit its parts here):
@@ -22,8 +22,8 @@ there, then `copier update --defaults`; never edit its parts here):
   between the `project: begin` / `project: end` markers), `.gitignore`, `.gitattributes` (project lines after
   `--- project ---`), `README.md` and this file (the
   `cs-template` block).
-- csorchestrator (generated, never edited): `.github/workflows/csfoundation.yml`, `csorchestratorsdk/`,
-  `dependencies/`.
+- csorchestrator (generated, never edited): `.github/workflows/csfoundation.yml` and
+  `.github/workflows/csfoundation-retry.yml`.
 - The project: everything else.
 <!-- cs-template:end -->
 

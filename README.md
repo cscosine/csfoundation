@@ -9,7 +9,7 @@ Automated cross-platform build system and CI pipeline recipe for the **base C++ 
 <!-- cs-template:begin (this block is owned by cs-project-template: do not edit; the rest of the file is the project's) -->
 ## Getting started
 
-Requires Python 3.11 or newer and Git.
+Requires Python 3.11 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
 ./setup.sh                    # Windows: .\setup.ps1
@@ -17,27 +17,32 @@ source .venv/bin/activate     # Windows: .\.venv\Scripts\Activate.ps1
 ```
 
 `setup.sh` creates `.venv`, installs the project with its development tools and csorchestrator, and installs the
-pre-commit hooks.
+pre-commit hooks. It installs with uv, which is faster than pip and keeps each package once on the disk for all the
+projects. Without uv: `./setup.sh --pip` (Windows: `.\setup.ps1 -Pip`).
 
-csorchestrator: `setup.sh` installs the pinned version (next). Another one:
+csorchestrator, with its GUI and TUI: `setup.sh` installs the pinned version (next). Another one:
 `./setup.sh --csorchestrator=<tag or branch>`; a local clone, editable: `./setup.sh --csorchestrator=../csorchestrator`
 (Windows: `.\setup.ps1 -CsOrchestrator <...>`).
 
-Run the recipe locally, regenerate the GitHub workflow after changing it:
+The recipe, `csfoundation_project.py`, says what is built and released. It runs here, and the GitHub workflow is
+generated from it (a pre-commit hook does it at every commit):
 
 ```bash
-python csfoundation_project.py
-python csfoundation_project.py generate-github-workflow
+csorchestrator --recipe csfoundation_project.py describe         # its steps and profiles
+csorchestrator --recipe csfoundation_project.py run              # the variants of this machine (--variant gcc: one compiler)
+csorchestrator --recipe csfoundation_project.py gui              # the same from a window (tui: in the terminal)
+csorchestrator --recipe csfoundation_project.py generate github  # the workflow, after a change of the recipe
 ```
+
+In VS Code, "Tasks: Run Task": check out everything, check out and build, build, open the GUI.
 
 Generated files, never edited by hand:
 
 | Path | Made by | |
 |---|---|---|
-| `.github/workflows/csfoundation.yml` | `csfoundation_project.py generate-github-workflow` | Edit the recipe, then regenerate |
-| `csorchestratorsdk/` | csorchestrator, at the same command | The release-manifest helpers the CI runs, without installing csorchestrator |
-| `dependencies/` | csorchestrator, at the same command | The manifests and recipes of the releases this project builds on |
-| `_csw/` *(git-ignored)* | a local run of `csfoundation_project.py` | Sources, builds, installs, deploy archives; delete it to start clean |
+| `.github/workflows/csfoundation.yml` | `generate github` | Edit the recipe, then regenerate |
+| `.github/workflows/csfoundation-retry.yml` | the same command | Runs again the jobs GitHub had no runner for |
+| `_csw/` *(git-ignored)* | a local run | Sources, builds, installs, releases; `csorchestrator --recipe csfoundation_project.py clean all` deletes it |
 
 Checks and tests:
 
@@ -54,7 +59,7 @@ branch: `copier update --defaults`.
 
 `./open-code.sh [filter]` (Windows: `.\open-code.ps1 [filter]`) opens VS Code with the venv active. When the project has
 C++ sources of its own (a `CMakeLists.txt` and a `csCMakeProjectSetup.json`), it attaches the window to one of their
-builds, made by a local run of the recipe (`python csfoundation_project.py`); before the first build it opens a
+builds, made by a local run of the recipe (`csorchestrator --recipe csfoundation_project.py run`); before the first build it opens a
 Python-only window. Without C++ sources it opens the folder.
 The filter is a part of the build folder name or of the compiler (`gcc`, `clang`, `msvc`, `clang-cl`),
 needed when there are several builds.

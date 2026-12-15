@@ -1,11 +1,13 @@
 # Owned by the project template (cs-project-template): change it there.
 # Creates .venv, installs the project with its dev tools and csorchestrator, installs the pre-commit hooks.
-# Usage: .\setup.ps1 [-Python <interpreter>] [-CsOrchestrator <tag|branch|path>]
+# Usage: .\setup.ps1 [-Python <interpreter>] [-CsOrchestrator <tag|branch|path>] [-Pip]
 param(
     # default: python when it is 3.11 or newer, otherwise the newest Python 3.14 ... 3.11 of the py launcher
     [string]$Python = "",
     # tag or branch of github.com/cscosine/csorchestrator, or the path of a local clone (installed editable)
-    [string]$CsOrchestrator = "next"
+    [string]$CsOrchestrator = "next",
+    # install with pip instead of uv: slower, and every project has its own copy of the packages
+    [switch]$Pip
 )
 $ErrorActionPreference = "Stop"
 
@@ -41,22 +43,51 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+if (-not $Pip -and -not (Get-Command uv -ErrorAction SilentlyContinue)) {
+    Write-Host @"
+Error: uv is not installed (or not on the PATH). Nothing was done.
+
+This script installs the Python packages with uv, https://docs.astral.sh/uv/:
+  - it keeps each package once on the disk, shared by all the projects; pip copies them all into each one (hundreds of MB)
+  - it is much faster, from the second project on in seconds
+
+Install it, once for all the projects, in one of these ways, then run this script again in a new terminal:
+  winget install --id=astral-sh.uv -e   preferred: part of Windows, no Python; 'winget upgrade' updates it
+  pipx install uv                       as good, where pipx is used already
+Not pip: it ties uv to one Python.
+
+Or go on without it, with pip:
+  .\setup.ps1 -Pip
+"@
+    exit 1
+}
+
 Invoke-Checked $Python @PythonArgs -m venv .venv
 
 .\.venv\Scripts\Activate.ps1
 
-Invoke-Checked python -m pip install --upgrade pip setuptools wheel
-Invoke-Checked python -m pip install -e ".[dev]"
+# the same .venv with either
+$Installer = if ($Pip) { "pip" } else { "uv" }
+function Install-Packages {
+    if ($Installer -eq "uv") { Invoke-Checked uv pip install --python .venv @args }
+    else { Invoke-Checked python -m pip install @args }
+}
+Write-Host "Installing with $Installer"
+
+Install-Packages --upgrade pip setuptools wheel
+Install-Packages "-e" ".[dev]"
 
 # uninstall first: switching between a tag, a branch and a local clone always takes effect
 Invoke-Checked python -m pip uninstall --yes csorchestrator
+# its GUI and TUI, for a developer: not in CI, where nobody opens them (Qt is large)
+$Extras = if ($env:CI) { "" } else { "[gui,tui]" }
 if (Test-Path -PathType Container $CsOrchestrator) {
     Write-Host "csorchestrator: local clone $CsOrchestrator (editable)"
-    Invoke-Checked python -m pip install -e $CsOrchestrator
+    Install-Packages "-e" "$CsOrchestrator$Extras"
 } else {
     Write-Host "csorchestrator: $CsOrchestrator from github.com/cscosine/csorchestrator"
-    $Spec = "csorchestrator @ git+https://github.com/cscosine/csorchestrator.git@$CsOrchestrator"
-    Invoke-Checked python -m pip install $Spec
+    $Spec = "csorchestrator$Extras @ git+https://github.com/cscosine/csorchestrator.git@$CsOrchestrator"
+    Install-Packages $Spec
 }
 
 Invoke-Checked pre-commit install
@@ -65,5 +96,5 @@ Write-Host "Setup complete."
 Write-Host ""
 Write-Host "Next:"
 Write-Host "  .\.venv\Scripts\Activate.ps1"
-Write-Host "  python csfoundation_project.py   # downloads the dependencies, builds"
+Write-Host "  csorchestrator --recipe csfoundation_project.py run   # downloads the dependencies, builds (gui: the desktop UI)"
 Write-Host "  .\open-code.ps1   # VS Code: the venv, and a C++ build when there is one (not 'code .': no build)"
