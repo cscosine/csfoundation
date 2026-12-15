@@ -77,11 +77,11 @@ repos:
   - repo: local
     hooks:
       - id: workflow
-        name: The GitHub workflow, regenerated
+        name: The GitHub workflow and its retry one, regenerated
         # the venv's csorchestrator (./setup.sh); --check fails when the file was out of date (now rewritten)
         entry: csorchestrator --recipe csfoundation_project.py generate github --check
         language: system
-        files: ^(csfoundation_project\.py|pyproject\.toml|\.github/workflows/csfoundation\.yml)$
+        files: ^(csfoundation_project\.py|pyproject\.toml|\.github/workflows/csfoundation(-retry)?\.yml)$
         pass_filenames: false
   # --- project: end ---
 
