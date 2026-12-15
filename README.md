@@ -93,9 +93,6 @@ releases them as binary packages. The recipe, [`csfoundation_project.py`](csfoun
 csorchestrator 1.0's project API; the GitHub workflow
 ([`.github/workflows/csfoundation.yml`](.github/workflows/csfoundation.yml)) is generated from it.
 
-This branch (`feature/csorchestrator-1.0`) has csCore, csLie and csCamera. csVisOpenGL is not in it: it needs csqt6 on
-csorchestrator 1.0.
-
 ```bash
 csorchestrator --recipe csfoundation_project.py describe         # what each step does
 csorchestrator --recipe csfoundation_project.py run              # the variants of this machine
@@ -114,16 +111,20 @@ final release, nothing built again.
 
 ### What a run does
 
-1. **System packages** (Ubuntu): csCore uses OpenMP and clang needs `libomp-dev`. A local run stops here with the command
+1. **System packages** (Ubuntu): csCore uses OpenMP and clang needs `libomp-dev`; csVisOpenGL finds OpenGL
+   (`libgl1-mesa-dev`, `libopengl-dev`, `mesa-common-dev`), and Qt has packages of its own. A local run stops here with the command
    to install what is missing; a runner installs it, before the builds.
 2. **Checkouts**: csCMake (the tag of the recipe) into `<workspace>/src/csCMake`, where the libraries' presets find it,
    and every library into `<workspace>/src/<name>`.
-3. **Packages of third_party_base_libs**: the ones the recipe names and those they depend on, for the variant, from its
-   GitHub release into `<workspace>/downloads`, then unpacked into `<workspace>/libs/<variant>/<package>`.
+3. **Packages of third_party_base_libs and csqt6**: the ones the recipe names and those they depend on, for the variant,
+   from their GitHub releases into `<workspace>/downloads`, then unpacked into `<workspace>/libs/<variant>/<package>`.
 4. **Builds**, in every variant, each library after the ones it depends on: configure, then build, install and test each
    configuration, into `<workspace>/build/<variant>/<name>` (csCore: the variant's short name, for the path length limit
    of Windows) and `<workspace>/install/<variant>/<name>`.
-5. **Release**: in every variant, a package of each library and the variant's record, into
+5. **Deployment**: csVisOpenGL's sample with the Qt it needs, a folder that runs on another machine, archived. The
+   workflow then runs it from its archive (`--smoke`; on Linux on a virtual screen): it passes when its view has an
+   OpenGL 4.1 context. Here: `run -p smoke`.
+6. **Release**: in every variant, a package of each library and the variant's record, into
    `<workspace>/release/<variant>`; then all merged into `<workspace>/release/<project>-<version>`, the manifest and the
    archives.
 
@@ -140,6 +141,7 @@ Built from `cscosine/<repo>`, at the ref of [`csfoundation_project.py`](csfounda
 | csCore | header-only, a component per concern (`core`, `math`, `language`, ...) | `src-short` |
 | csLie | header-only | `src` |
 | csCamera | compiled (static) | `src` |
+| csVisOpenGL | compiled (static), components `csVisOpenGL`, `renderers`, `painters`; Qt 6 | `src` |
 
 ### Library Dependency Graph
 
@@ -155,7 +157,12 @@ graph TD
     subgraph first_party["Built here"]
         csLie["csLie"]
         csCamera["csCamera"]
+        csVisOpenGL["csVisOpenGL"]
         csCore["csCore"]
+    end
+
+    subgraph qt["Package of csqt6"]
+        qt6["qt6"]
     end
 
     subgraph precompiled["Packages of third_party_base_libs"]
@@ -172,10 +179,14 @@ graph TD
 
     csLie --> csCore
     csCamera --> csCore
+    csVisOpenGL --> csCore
+    csVisOpenGL --> qt6
     csLie --> eigen3
     csCamera --> eigen3
+    csVisOpenGL --> eigen3
     csLie -. "tests only" .-> catch2
     csCamera -. "tests only" .-> catch2
+    csVisOpenGL -. "tests only" .-> catch2
 
     csCore --> eigen3
     csCore --> fmt
@@ -190,8 +201,8 @@ graph TD
     libassert --> cpptrace
     cpptrace --> zstd
 
-    class csCore,csLie,csCamera consumer;
-    class eigen3,fmt,fmt_eigen,libassert,cpptrace,zstd,catch2,namedtype,tl_expected leaf;
+    class csCore,csLie,csCamera,csVisOpenGL consumer;
+    class eigen3,fmt,fmt_eigen,libassert,cpptrace,zstd,catch2,namedtype,tl_expected,qt6 leaf;
 ```
 
 - `csCore` depends on Catch2 not only for its tests: its installed `testUtils` component is built on it.
@@ -227,7 +238,8 @@ csorchestrator's default variants (`cscmake.default_variants()`), each a GitHub-
 | **Windows** | Windows 10 | `x64` | MSVC-Clang (v17) | Visual Studio 17 2022 |
 | **Windows** | Windows 10 | `x64` | MSVC-Clang (v18) | Visual Studio 18 2026 |
 
-macOS: the binaries run on macOS 13.3 and newer (`CMAKE_OSX_DEPLOYMENT_TARGET` of the csCMake presets); the runners
+macOS: the binaries run on macOS 13.3 and newer (`CMAKE_OSX_DEPLOYMENT_TARGET` of the csCMake presets), csVisOpenGL's on
+14.4 and newer (Qt 6.12's minimum). The runners
 of Ubuntu 26.04 (`ubuntu-26.04`, `ubuntu-26.04-arm`) are newer than the actionlint release of pre-commit:
 [`.github/actionlint.yaml`](.github/actionlint.yaml).
 

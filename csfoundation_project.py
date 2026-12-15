@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """csfoundation on csorchestrator 1.0 (branch ``feature/csorchestrator-1.0``): the first-party base libraries built for
-every platform against the release of third_party_base_libs. csVisOpenGL is not in it yet: it needs csqt6 on 1.0.
+every platform against the releases of third_party_base_libs and csqt6.
 
     csorchestrator --recipe csfoundation_project.py describe
     csorchestrator --recipe csfoundation_project.py run
@@ -17,7 +17,7 @@ from csorchestrator.domain.package import Use
 from csorchestrator.domain.platform import Compiler
 from csorchestrator.domain.quality import Check
 from csorchestrator.domain.system import On
-from csorchestrator.toolbox import cscmake
+from csorchestrator.toolbox import cscmake, smoke
 from csorchestrator.toolbox.cscmake import DEBUG, PARANOID, REL_WITH_DEB_INFO, RELEASE, BuildFolders, CsCMake
 
 GIT = "https://github.com/cscosine"
@@ -48,4 +48,14 @@ def create_recipe() -> Recipe:
     for name in ("csLie", "csCamera"):
         library = p.repo(name, ref=BRANCH).build(CsCMake(*CONFIGURATIONS, checks=CHECKS))
         library.depends_on(cs_core, tpl["eigen3"]).depends_on(tpl["Catch2"], use=Use.TEST).publish()
+
+    qt = p.provider("csqt6", version="6.12.0-cs.1")
+    vis = p.repo("csVisOpenGL", ref=BRANCH).build(CsCMake(*CONFIGURATIONS, checks=CHECKS))
+    vis.depends_on(cs_core, tpl["eigen3"], qt["qt6"]).depends_on(tpl["Catch2"], use=Use.TEST).publish()
+    # OpenGL is found by its CMake package too: its consumers need them
+    vis.system(apt=["libgl1-mesa-dev", "libopengl-dev", "mesa-common-dev"])
+    # the whole chain on a clean machine: Qt, the libraries, the deployment of csCMake
+    vis.deployment("sample").smoke(
+        "bin/csVisOpenGLSample", "--smoke", requires=smoke.qt_gui(), assessor=smoke.opengl(4, 1)
+    )
     return p.recipe(profiles=standard_profiles(), csorchestrator=FromGit("next"))

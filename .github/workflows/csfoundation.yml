@@ -47,57 +47,63 @@ jobs:
             runner: ubuntu-22.04
             multi_config: true
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu22.04-x64-generic-clang-default-ninjamulticonfig
             runner: ubuntu-22.04
             multi_config: true
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu22.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-22.04-arm
             multi_config: false
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu22.04-arm64-generic-clang-default-ninja
             runner: ubuntu-22.04-arm
             multi_config: false
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig
             runner: ubuntu-24.04
             multi_config: true
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig
             runner: ubuntu-24.04
             multi_config: true
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
             quality: "true"
           - variant: csv1-linux-ubuntu24.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-24.04-arm
             multi_config: false
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja
             runner: ubuntu-24.04-arm
             multi_config: false
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninjamulticonfig
             runner: ubuntu-26.04
             multi_config: true
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu26.04-x64-generic-clang-default-ninjamulticonfig
             runner: ubuntu-26.04
             multi_config: true
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu26.04-arm64-generic-gcc-default-ninja
             runner: ubuntu-26.04-arm
             multi_config: false
             system_packages: "true"
+            apt: libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninja
             runner: ubuntu-26.04-arm
             multi_config: false
             system_packages: "true"
-            apt: libomp-dev
+            apt: libomp-dev libgl1-mesa-dev libopengl-dev mesa-common-dev
           - variant: csv1-macos-macos15-arm64-generic-appleclang-default-ninjamulticonfig
             runner: macos-15
             multi_config: true
@@ -151,6 +157,13 @@ jobs:
           ref: feature/csorchestrator-1.0
           path: _csw/src/csCamera
           fetch-depth: "1"
+      - name: Checkout csVisOpenGL (feature/csorchestrator-1.0)
+        uses: actions/checkout@v6
+        with:
+          repository: cscosine/csVisOpenGL
+          ref: feature/csorchestrator-1.0
+          path: _csw/src/csVisOpenGL
+          fetch-depth: "1"
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -158,7 +171,7 @@ jobs:
       - name: Install csorchestrator (next)
         shell: bash
         run: "python -m pip install 'csorchestrator @ git+https://github.com/cscosine/csorchestrator.git@next'"
-      - name: Download packages of third_party_base_libs 0.2.0-rc1
+      - name: Download packages of third_party_base_libs 0.2.0-rc1, csqt6 6.12.0-cs.1
         shell: bash
         env:
           CSORCHESTRATOR_PROVIDERS: |
@@ -166,7 +179,8 @@ jobs:
               "host": "https://github.com/cscosine",
               "avoid": ["generic", "compiler", "compiler-version", "generator"],
               "providers": {
-                "third_party_base_libs": {"version": "0.2.0-rc1", "packages": ["eigen3", "fmt", "fmt-eigen", "libassert", "Catch2", "NamedType", "tl-expected"]}
+                "third_party_base_libs": {"version": "0.2.0-rc1", "packages": ["eigen3", "fmt", "fmt-eigen", "libassert", "Catch2", "NamedType", "tl-expected"]},
+                "csqt6": {"version": "6.12.0-cs.1", "packages": ["qt6"]}
               },
               "variants": {
                 "csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninjamulticonfig": {"system": "linux", "platform": {"host": "linux", "os_version": "ubuntu22.04", "architecture": "x64", "architecture_variant": "generic", "compiler": "gcc", "compiler_version": "default", "generator": "ninjamulticonfig"}, "chosen": {}},
@@ -415,6 +429,79 @@ jobs:
         shell: bash
         working-directory: _csw/src/csCamera
         run: "ctest --preset test-${{ matrix.variant }}-paranoid"
+      - name: "csVisOpenGL: configure (multi-config)"
+        if: "${{ matrix.multi_config }}"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --preset ${{ matrix.variant }}"
+      - name: "csVisOpenGL: configure debug (single-config)"
+        if: "${{ !matrix.multi_config }}"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --preset ${{ matrix.variant }}-debug"
+      - name: "csVisOpenGL: configure release (single-config)"
+        if: "${{ !matrix.multi_config }}"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --preset ${{ matrix.variant }}-release"
+      - name: "csVisOpenGL: configure relWithDebInfo (single-config)"
+        if: "${{ !matrix.multi_config }}"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --preset ${{ matrix.variant }}-relWithDebInfo"
+      - name: "csVisOpenGL: configure paranoid (single-config)"
+        if: "${{ !matrix.multi_config }}"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --preset ${{ matrix.variant }}-paranoid"
+      - name: "csVisOpenGL: build debug"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset build-${{ matrix.variant }}-debug"
+      - name: "csVisOpenGL: build release"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset build-${{ matrix.variant }}-release"
+      - name: "csVisOpenGL: build relWithDebInfo"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset build-${{ matrix.variant }}-relWithDebInfo"
+      - name: "csVisOpenGL: build paranoid"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset build-${{ matrix.variant }}-paranoid"
+      - name: "csVisOpenGL: install debug"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset install-${{ matrix.variant }}-debug"
+      - name: "csVisOpenGL: install release"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset install-${{ matrix.variant }}-release"
+      - name: "csVisOpenGL: install relWithDebInfo"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset install-${{ matrix.variant }}-relWithDebInfo"
+      - name: "csVisOpenGL: install paranoid"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "cmake --build --preset install-${{ matrix.variant }}-paranoid"
+      - name: "csVisOpenGL: test debug"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "ctest --preset test-${{ matrix.variant }}-debug"
+      - name: "csVisOpenGL: test release"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "ctest --preset test-${{ matrix.variant }}-release"
+      - name: "csVisOpenGL: test relWithDebInfo"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "ctest --preset test-${{ matrix.variant }}-relWithDebInfo"
+      - name: "csVisOpenGL: test paranoid"
+        shell: bash
+        working-directory: _csw/src/csVisOpenGL
+        run: "ctest --preset test-${{ matrix.variant }}-paranoid"
       - name: Package csCore
         shell: bash
         run: "csorchestrator-ci package --project csfoundation --version 0.5.0 --repo csCore --part ${{ matrix.variant }} --configurations debug release relWithDebInfo paranoid --install _csw/install/${{ matrix.variant }}/csCore --out _csw/release/${{ matrix.variant }}/csCore"
@@ -424,9 +511,15 @@ jobs:
       - name: Package csCamera
         shell: bash
         run: "csorchestrator-ci package --project csfoundation --version 0.5.0 --repo csCamera --part ${{ matrix.variant }} --configurations debug release relWithDebInfo paranoid --install _csw/install/${{ matrix.variant }}/csCamera --out _csw/release/${{ matrix.variant }}/csCamera"
+      - name: Package csVisOpenGL
+        shell: bash
+        run: "csorchestrator-ci package --project csfoundation --version 0.5.0 --repo csVisOpenGL --part ${{ matrix.variant }} --configurations debug release relWithDebInfo paranoid --install _csw/install/${{ matrix.variant }}/csVisOpenGL --out _csw/release/${{ matrix.variant }}/csVisOpenGL"
+      - name: Archive deployment sample
+        shell: bash
+        run: "csorchestrator-ci deployment --project csfoundation --version 0.5.0 --repo csVisOpenGL --name sample --part ${{ matrix.variant }} --configurations debug release relWithDebInfo paranoid --build _csw/build/${{ matrix.variant }}/csVisOpenGL --out _csw/release/${{ matrix.variant }}/deployments/sample"
       - name: Write variant manifest
         shell: bash
-        run: "csorchestrator-ci record --where github --project csfoundation --version 0.5.0 --variant ${{ matrix.variant }} --folder _csw/release/${{ matrix.variant }} --deploy _csw/deploy/${{ matrix.variant }} --cscmake v1.4.0-rc3 --source csCMake v1.4.0-rc3 _csw/src/csCMake --source csCore feature/csorchestrator-1.0 _csw/src/csCore --source csLie feature/csorchestrator-1.0 _csw/src/csLie --source csCamera feature/csorchestrator-1.0 _csw/src/csCamera"
+        run: "csorchestrator-ci record --where github --project csfoundation --version 0.5.0 --variant ${{ matrix.variant }} --folder _csw/release/${{ matrix.variant }} --every-deployment --deploy _csw/deploy/${{ matrix.variant }} --cscmake v1.4.0-rc3 --source csCMake v1.4.0-rc3 _csw/src/csCMake --source csCore feature/csorchestrator-1.0 _csw/src/csCore --source csLie feature/csorchestrator-1.0 _csw/src/csLie --source csCamera feature/csorchestrator-1.0 _csw/src/csCamera --source csVisOpenGL feature/csorchestrator-1.0 _csw/src/csVisOpenGL"
       - name: "Upload artifact ${{ matrix.variant }}"
         uses: actions/upload-artifact@v7
         with:
@@ -436,6 +529,9 @@ jobs:
           compression-level: "0"
           overwrite: true
           retention-days: "7"
+      - name: Smoke test of deployment sample
+        shell: bash
+        run: "csorchestrator-ci smoke --where github --deployment sample --archives _csw/release/${{ matrix.variant }}/deployments/sample --project . --exit-code 0 --timeout 120 --env=QT_FORCE_STDERR_LOGGING=1 --env=QT_OPENGL=software --env=GALLIUM_DRIVER=llvmpipe --display --software-opengl opengl32sw.dll --expect-opengl 4 1 -- bin/csVisOpenGLSample --smoke"
       - name: Install clang-tidy 20.1.0
         if: "${{ matrix.quality }}"
         shell: bash
@@ -477,6 +573,18 @@ jobs:
           path: "_csw/build/${{ matrix.variant }}/csCamera/coverage/html"
           if-no-files-found: ignore
           overwrite: true
+      - name: "csVisOpenGL: quality (tidy, coverage, sanitize)"
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        shell: bash
+        run: "csorchestrator-ci quality --repo csVisOpenGL --variant ${{ matrix.variant }} --source _csw/src/csVisOpenGL --build _csw/build/${{ matrix.variant }}/csVisOpenGL --checks tidy coverage sanitize --clang-tidy 20.1.0"
+      - name: Upload coverage report of csVisOpenGL
+        if: "${{ matrix.quality && !cancelled() && steps.quality.outcome != 'skipped' }}"
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-csVisOpenGL
+          path: "_csw/build/${{ matrix.variant }}/csVisOpenGL/coverage/html"
+          if-no-files-found: ignore
+          overwrite: true
   release:
     name: Assemble release
     needs:
@@ -503,12 +611,14 @@ jobs:
               "project": "csfoundation",
               "version": "0.5.0",
               "providers": {
-                "third_party_base_libs": "0.2.0-rc1"
+                "third_party_base_libs": "0.2.0-rc1",
+                "csqt6": "6.12.0-cs.1"
               },
               "packages": {
                 "csCore": {"kind": "binaries", "depends": [], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}, {"provider": "third_party_base_libs", "package": "fmt"}, {"provider": "third_party_base_libs", "package": "fmt-eigen"}, {"provider": "third_party_base_libs", "package": "libassert"}, {"provider": "third_party_base_libs", "package": "Catch2"}, {"provider": "third_party_base_libs", "package": "NamedType"}, {"provider": "third_party_base_libs", "package": "tl-expected"}], "system": [{"apt": ["libomp-dev"], "when": {"compiler": ["clang"]}}]},
                 "csLie": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}]},
-                "csCamera": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}]}
+                "csCamera": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}]},
+                "csVisOpenGL": {"kind": "binaries", "depends": ["csCore"], "uses": [{"provider": "third_party_base_libs", "package": "eigen3"}, {"provider": "csqt6", "package": "qt6"}], "system": [{"apt": ["libgl1-mesa-dev", "libopengl-dev", "mesa-common-dev"]}]}
               },
               "expected_variants": ["csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninjamulticonfig", "csv1-linux-ubuntu22.04-x64-generic-clang-default-ninjamulticonfig", "csv1-linux-ubuntu22.04-arm64-generic-gcc-default-ninja", "csv1-linux-ubuntu22.04-arm64-generic-clang-default-ninja", "csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig", "csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig", "csv1-linux-ubuntu24.04-arm64-generic-gcc-default-ninja", "csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja", "csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninjamulticonfig", "csv1-linux-ubuntu26.04-x64-generic-clang-default-ninjamulticonfig", "csv1-linux-ubuntu26.04-arm64-generic-gcc-default-ninja", "csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninja", "csv1-windows-v10-x64-generic-msvc-default-msvc2022", "csv1-windows-v10-x64-generic-msvc-default-msvc2026", "csv1-windows-v10-x64-generic-msvcclang-default-msvc2022", "csv1-windows-v10-x64-generic-msvcclang-default-msvc2026", "csv1-macos-macos15-arm64-generic-appleclang-default-ninjamulticonfig", "csv1-macos-macos15-arm64-generic-appleclang-default-xcode", "csv1-macos-macos26-arm64-generic-appleclang-default-ninjamulticonfig", "csv1-macos-macos26-arm64-generic-appleclang-default-xcode"],
               "platforms": {
@@ -537,6 +647,9 @@ jobs:
                 "linux": "csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninjamulticonfig",
                 "windows": "csv1-windows-v10-x64-generic-msvc-default-msvc2022",
                 "macos": "csv1-macos-macos15-arm64-generic-appleclang-default-ninjamulticonfig"
+              },
+              "deployments": {
+                "sample": "csVisOpenGL"
               }
             }
         run: "csorchestrator-ci release --where github --parts _csw/release --out _csw/release/csfoundation-0.5.0 --expected \"$EXPECTED\""
