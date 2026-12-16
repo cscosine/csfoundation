@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""csfoundation on csorchestrator 1.0 (branch ``feature/csorchestrator-1.0``): the first-party base libraries built for
+"""The recipe of csfoundation: the first-party base libraries built for
 every platform against the releases of third_party_base_libs and csqt6.
 
     csorchestrator describe
@@ -33,8 +33,8 @@ VERSION = tomllib.loads((Path(__file__).parent / "pyproject.toml").read_text(enc
 """The version of the release, the final one: the project's (``pyproject.toml``)."""
 CSCMAKE_REF = "v1.4.0"
 """The first csCMake with csCMake in ``<workspace>/src/csCMake`` (its ``src`` layouts)."""
-BRANCH = "feature/csorchestrator-1.0"
-"""The libraries on csCMake's ``src`` layouts: a branch of each until the move to 1.0 is merged."""
+BRANCH = "main"
+"""Of every library: a release's manifest has the commits it was built from."""
 CONFIGURATIONS = (DEBUG, RELEASE, REL_WITH_DEB_INFO, PARANOID)
 CHECKS = (Check.TIDY, Check.COVERAGE, Check.SANITIZE)
 """On GitHub in one job, Ubuntu 24.04 x64 Clang; here with ``run -p quality``, of what is built."""
@@ -43,7 +43,7 @@ CHECKS = (Check.TIDY, Check.COVERAGE, Check.SANITIZE)
 def create_recipe() -> Recipe:
     p = Project("csfoundation", variants=cscmake.default_variants(), git=GIT, depth=1, version=VERSION)
     p.repo("csCMake", ref=CSCMAKE_REF)
-    tpl = p.provider("third_party_base_libs", version="0.2.0-rc1")
+    tpl = p.provider("third_party_base_libs", version="0.2.0-rc2")
 
     # Catch2 is not only for csCore's tests: its testUtils component, installed, is built on it
     cs_core = (

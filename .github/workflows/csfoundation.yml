@@ -148,32 +148,32 @@ jobs:
           ref: v1.4.0
           path: _csw/src/csCMake
           fetch-depth: "1"
-      - name: Checkout csCore (feature/csorchestrator-1.0)
+      - name: Checkout csCore (main)
         uses: actions/checkout@v6
         with:
           repository: cscosine/csCore
-          ref: feature/csorchestrator-1.0
+          ref: main
           path: _csw/src/csCore
           fetch-depth: "1"
-      - name: Checkout csLie (feature/csorchestrator-1.0)
+      - name: Checkout csLie (main)
         uses: actions/checkout@v6
         with:
           repository: cscosine/csLie
-          ref: feature/csorchestrator-1.0
+          ref: main
           path: _csw/src/csLie
           fetch-depth: "1"
-      - name: Checkout csCamera (feature/csorchestrator-1.0)
+      - name: Checkout csCamera (main)
         uses: actions/checkout@v6
         with:
           repository: cscosine/csCamera
-          ref: feature/csorchestrator-1.0
+          ref: main
           path: _csw/src/csCamera
           fetch-depth: "1"
-      - name: Checkout csVisOpenGL (feature/csorchestrator-1.0)
+      - name: Checkout csVisOpenGL (main)
         uses: actions/checkout@v6
         with:
           repository: cscosine/csVisOpenGL
-          ref: feature/csorchestrator-1.0
+          ref: main
           path: _csw/src/csVisOpenGL
           fetch-depth: "1"
       - name: Set up Python
@@ -183,7 +183,7 @@ jobs:
       - name: Install csorchestrator (v1.0.0)
         shell: bash
         run: "python -m pip install 'csorchestrator @ git+https://github.com/cscosine/csorchestrator.git@v1.0.0'"
-      - name: Download packages of third_party_base_libs 0.2.0-rc1, csqt6 6.12.0-cs.1
+      - name: Download packages of third_party_base_libs 0.2.0-rc2, csqt6 6.12.0-cs.1
         shell: bash
         env:
           CSORCHESTRATOR_PROVIDERS: |
@@ -191,7 +191,7 @@ jobs:
               "host": "https://github.com/cscosine",
               "avoid": ["generic", "compiler", "compiler-version", "generator"],
               "providers": {
-                "third_party_base_libs": {"version": "0.2.0-rc1", "packages": ["eigen3", "fmt", "fmt-eigen", "libassert", "Catch2", "NamedType", "tl-expected"]},
+                "third_party_base_libs": {"version": "0.2.0-rc2", "packages": ["eigen3", "fmt", "fmt-eigen", "libassert", "Catch2", "NamedType", "tl-expected"]},
                 "csqt6": {"version": "6.12.0-cs.1", "packages": ["qt6"]}
               },
               "variants": {
@@ -530,7 +530,7 @@ jobs:
         run: "csorchestrator-ci deployment --project csfoundation --version 0.5.0 --repo csVisOpenGL --name sample --part ${{ matrix.variant }} --configurations debug release relWithDebInfo paranoid --build _csw/build/${{ matrix.variant }}/csVisOpenGL --out _csw/release/${{ matrix.variant }}/deployments/sample"
       - name: Write variant manifest
         shell: bash
-        run: "csorchestrator-ci record --where github --project csfoundation --version 0.5.0 --variant ${{ matrix.variant }} --folder _csw/release/${{ matrix.variant }} --every-deployment --deploy _csw/deploy/${{ matrix.variant }} --cscmake v1.4.0 --source csCMake v1.4.0 _csw/src/csCMake --source csCore feature/csorchestrator-1.0 _csw/src/csCore --source csLie feature/csorchestrator-1.0 _csw/src/csLie --source csCamera feature/csorchestrator-1.0 _csw/src/csCamera --source csVisOpenGL feature/csorchestrator-1.0 _csw/src/csVisOpenGL"
+        run: "csorchestrator-ci record --where github --project csfoundation --version 0.5.0 --variant ${{ matrix.variant }} --folder _csw/release/${{ matrix.variant }} --every-deployment --deploy _csw/deploy/${{ matrix.variant }} --cscmake v1.4.0 --source csCMake v1.4.0 _csw/src/csCMake --source csCore main _csw/src/csCore --source csLie main _csw/src/csLie --source csCamera main _csw/src/csCamera --source csVisOpenGL main _csw/src/csVisOpenGL"
       - name: "Upload artifact ${{ matrix.variant }}"
         uses: actions/upload-artifact@v7
         with:
@@ -622,7 +622,7 @@ jobs:
               "project": "csfoundation",
               "version": "0.5.0",
               "providers": {
-                "third_party_base_libs": "0.2.0-rc1",
+                "third_party_base_libs": "0.2.0-rc2",
                 "csqt6": "6.12.0-cs.1"
               },
               "packages": {

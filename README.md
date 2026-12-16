@@ -103,8 +103,8 @@ merges their packages (an artifact of the run), then `Publish GitHub release`, o
 
 ### Included Libraries
 
-Built from `cscosine/<repo>`, at the ref of [`csfoundation_project.py`](csfoundation_project.py) (on this branch
-`feature/csorchestrator-1.0` of each), in the configurations debug, release, relWithDebInfo and paranoid.
+Built from `cscosine/<repo>`, at the ref of [`csfoundation_project.py`](csfoundation_project.py) (the
+`main` of each; a release's manifest has the commits), in the configurations debug, release, relWithDebInfo and paranoid.
 
 | Repository | Kind | csCMake layout |
 |---|---|---|
