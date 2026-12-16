@@ -14,7 +14,7 @@ Usage: ./setup.sh [--python=<interpreter>] [--csorchestrator=<tag|branch|path>] 
 
   --python=<interpreter>        Python used to create .venv (default: python3 when it is 3.11 or newer, otherwise
                                   the newest of python3.14 ... python3.11 found)
-  --csorchestrator=<spec>       csorchestrator to install (default: v1.0.0-rc1, the pinned version)
+  --csorchestrator=<spec>       csorchestrator to install (default: v1.0.0, the pinned version)
                                   a tag or branch of github.com/cscosine/csorchestrator, or
                                   the path of a local clone (installed editable, e.g. ../csorchestrator)
   --pip                         install with pip instead of uv: slower, and every project has its own copy of the packages
@@ -23,7 +23,7 @@ USAGE
 
 PYTHON=""
 INSTALLER="uv"
-CSORCHESTRATOR="v1.0.0-rc1"
+CSORCHESTRATOR="v1.0.0"
 for arg in "$@"; do
   case "${arg}" in
     --python=*) PYTHON="${arg#*=}" ;;
@@ -105,5 +105,5 @@ echo "Setup complete."
 echo ""
 echo "Next:"
 echo "  source .venv/bin/activate"
-echo "  csorchestrator --recipe csfoundation_project.py run   # downloads the dependencies, builds (gui: the desktop UI)"
+echo "  csorchestrator run   # downloads the dependencies, builds (gui: the desktop UI)"
 echo "  ./open-code.sh   # VS Code: the venv, and a C++ build when there is one (not 'code .': no build)"

@@ -9,8 +9,8 @@ Commands:
 
 - Setup: `./setup.sh` (Windows: `.\setup.ps1`), then `source .venv/bin/activate` (the pre-commit hooks run in it).
 - Checks: `pre-commit run --all-files`; tests: `pytest` (`--run-all`: every test, as CI).
-- Recipe: `csorchestrator --recipe csfoundation_project.py describe` (its steps), `run` (the variants of this machine;
-  `-p <profile>`, `--variant gcc`), `generate github` after changing it (a pre-commit hook does it too).
+- Recipe, `csfoundation_project.py`: `csorchestrator run` builds it here. Everything else: the skill `csorchestrator-usage`
+  (plugin `csorchestrator`) and <https://cscosine.github.io/csorchestrator/>.
 
 Who owns which file (template: [cs-project-template](https://github.com/cscosine/cs-project-template); change it
 there, then `copier update --defaults`; never edit its parts here):

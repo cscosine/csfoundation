@@ -5,7 +5,7 @@ param(
     # default: python when it is 3.11 or newer, otherwise the newest Python 3.14 ... 3.11 of the py launcher
     [string]$Python = "",
     # tag or branch of github.com/cscosine/csorchestrator, or the path of a local clone (installed editable)
-    [string]$CsOrchestrator = "v1.0.0-rc1",
+    [string]$CsOrchestrator = "v1.0.0",
     # install with pip instead of uv: slower, and every project has its own copy of the packages
     [switch]$Pip
 )
@@ -96,5 +96,5 @@ Write-Host "Setup complete."
 Write-Host ""
 Write-Host "Next:"
 Write-Host "  .\.venv\Scripts\Activate.ps1"
-Write-Host "  csorchestrator --recipe csfoundation_project.py run   # downloads the dependencies, builds (gui: the desktop UI)"
+Write-Host "  csorchestrator run   # downloads the dependencies, builds (gui: the desktop UI)"
 Write-Host "  .\open-code.ps1   # VS Code: the venv, and a C++ build when there is one (not 'code .': no build)"

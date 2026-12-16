@@ -24,6 +24,10 @@ specific to this repository is in `AGENTS.md`.
 
 - Leave every change unstaged for review; never stage on your own. Stop and summarise after each step.
 - Commit only when the user says so (then `git add -A` and commit); push only when asked.
+- Exception, no review needed: a mechanical or trivial change (a version bump, a release date, a regenerated file, a
+  `copier update` without conflicts, a typo, a status in a plan) is committed and pushed directly, once its checks
+  pass, and reported in the summary. Not trivial: a change of behaviour, of an API or of these rules; in doubt, it is
+  reviewed. What the next points ask for (tags, releases, deletions) is still asked.
 - One commit (at least) per step; a commit message says what and why, its first line on its own.
 - Do not run the CI matrix locally: one host build is enough; the user runs CI on GitHub.
 - Ask before anything that cannot be undone or is seen by others: deleting branches, tags or releases, force pushes,
@@ -92,7 +96,7 @@ The commands for each case: [CONTRIBUTING.md](https://github.com/cscosine/.githu
   declared by the provider, not repeated by each consumer.
 - One concern, one place: reuse what exists (e.g. OpenMP through csCore `CS_OMP`, written indented like the statement
   it precedes, the macOS deployment target through csCMake) instead of a second mechanism.
-- Generated files are never edited by hand: CI workflows (`csorchestrator --recipe <name>_project.py generate github`),
+- Generated files are never edited by hand: CI workflows (`csorchestrator generate github`),
   presets (`cscmake-generate-presets`). Change the source, regenerate, commit both.
 - The shared files of every repository come from `cs-project-template` (who owns which file: the repository's
   `AGENTS.md`): never edit a template part in a repository; change the template, tag it, `copier update`. Formatting
