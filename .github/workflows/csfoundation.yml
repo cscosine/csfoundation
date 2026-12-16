@@ -3,8 +3,12 @@
 name: csfoundation
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  schedule:
+    - cron: "35 3 * * 1"
   workflow_dispatch: {}
 permissions:
   contents: read

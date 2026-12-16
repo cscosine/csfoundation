@@ -22,6 +22,7 @@ from csorchestrator.api import (
     On,
     Project,
     Recipe,
+    Triggers,
     Use,
     cscmake,
     smoke,
@@ -65,4 +66,5 @@ def create_recipe() -> Recipe:
     vis.deployment("sample").smoke(
         "bin/csVisOpenGLSample", "--smoke", requires=smoke.qt_gui(), assessor=smoke.opengl(4, 1)
     )
-    return p.recipe()
+    # Monday 04:35 CET: after csopencvcpu, before csoptimization
+    return p.recipe(triggers=Triggers(branches=("main",), schedule="35 3 * * 1"))
