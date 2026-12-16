@@ -20,7 +20,7 @@ source .venv/bin/activate     # Windows: .\.venv\Scripts\Activate.ps1
 pre-commit hooks. It installs with uv, which is faster than pip and keeps each package once on the disk for all the
 projects. Without uv: `./setup.sh --pip` (Windows: `.\setup.ps1 -Pip`).
 
-csorchestrator, with its GUI and TUI: `setup.sh` installs the pinned version (next). Another one:
+csorchestrator, with its GUI and TUI: `setup.sh` installs the pinned version (v1.0.0-rc1). Another one:
 `./setup.sh --csorchestrator=<tag or branch>`; a local clone, editable: `./setup.sh --csorchestrator=../csorchestrator`
 (Windows: `.\setup.ps1 -CsOrchestrator <...>`).
 

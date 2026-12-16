@@ -25,7 +25,7 @@ def test_the_consumers_of_csvisopengl_have_opengl_on_ubuntu() -> None:
     (vis,) = (p for p in create_recipe().published if p.repo == "csVisOpenGL")
     for variant in cscmake.default_variants():
         assert variant.platform is not None
-        names = {p.name for p in needed_by(vis.system, variant.platform, "csVisOpenGL")}
+        names = {p.name for p in needed_by(vis.system, variant.platform, "csVisOpenGL").apt}
         assert ("libgl1-mesa-dev" in names) is (variant.platform.os_version in UBUNTU)
 
 

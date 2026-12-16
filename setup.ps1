@@ -5,7 +5,7 @@ param(
     # default: python when it is 3.11 or newer, otherwise the newest Python 3.14 ... 3.11 of the py launcher
     [string]$Python = "",
     # tag or branch of github.com/cscosine/csorchestrator, or the path of a local clone (installed editable)
-    [string]$CsOrchestrator = "next",
+    [string]$CsOrchestrator = "v1.0.0-rc1",
     # install with pip instead of uv: slower, and every project has its own copy of the packages
     [switch]$Pip
 )

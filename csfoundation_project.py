@@ -2,23 +2,30 @@
 """csfoundation on csorchestrator 1.0 (branch ``feature/csorchestrator-1.0``): the first-party base libraries built for
 every platform against the releases of third_party_base_libs and csqt6.
 
-    csorchestrator --recipe csfoundation_project.py describe
-    csorchestrator --recipe csfoundation_project.py run
-    csorchestrator --recipe csfoundation_project.py generate github
+    csorchestrator describe
+    csorchestrator run
+    csorchestrator generate github
 """
 
 import tomllib
 from pathlib import Path
 
-from csorchestrator.api.project import Project, standard_profiles
-from csorchestrator.api.recipe import Recipe
-from csorchestrator.backends.github_workflow import FromGit
-from csorchestrator.domain.package import Use
-from csorchestrator.domain.platform import Compiler
-from csorchestrator.domain.quality import Check
-from csorchestrator.domain.system import On
-from csorchestrator.toolbox import cscmake, smoke
-from csorchestrator.toolbox.cscmake import DEBUG, PARANOID, REL_WITH_DEB_INFO, RELEASE, BuildFolders, CsCMake
+from csorchestrator.api import (
+    DEBUG,
+    PARANOID,
+    REL_WITH_DEB_INFO,
+    RELEASE,
+    BuildFolders,
+    Check,
+    Compiler,
+    CsCMake,
+    On,
+    Project,
+    Recipe,
+    Use,
+    cscmake,
+    smoke,
+)
 
 GIT = "https://github.com/cscosine"
 VERSION = tomllib.loads((Path(__file__).parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -58,4 +65,4 @@ def create_recipe() -> Recipe:
     vis.deployment("sample").smoke(
         "bin/csVisOpenGLSample", "--smoke", requires=smoke.qt_gui(), assessor=smoke.opengl(4, 1)
     )
-    return p.recipe(profiles=standard_profiles(), csorchestrator=FromGit("next"))
+    return p.recipe()
