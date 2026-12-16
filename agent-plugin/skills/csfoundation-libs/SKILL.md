@@ -55,12 +55,17 @@ cs_find_package(myLibTest PRIVATE csCore COMPONENTS testUtils REQUIRED CONFIG)
 ## Getting them into a project
 
 A csorchestrator project takes the prebuilt packages from the csfoundation release (its provider) instead of building
-them: in `<name>_config.py`, a `ManifestGithub(org="cscosine", git_repo="csfoundation",
-project_name="csfoundation", project_version="0.1.0", release_tag="v0.1.0")` and the libraries each target needs,
-e.g. `{"csfoundation": {"myApp": ["csCore", "csVisOpenGL"]}}`; csfoundation's own providers (third_party_base_libs,
-csqt6 for csVisOpenGL) come with it. Then `./<name>_project.py generate-github-workflow`. See the
-`csorchestrator-usage` skill of the `csorchestrator` plugin. The packages land in `_csw/libs/<variant>`, which
-the csCMake presets put in `CMAKE_PREFIX_PATH`.
+them. In its recipe, `<name>_project.py`:
+
+```python
+foundation = p.provider("csfoundation", version="0.5.0")
+app.depends_on(foundation["csCore", "csVisOpenGL"])
+```
+
+csfoundation's own providers (third_party_base_libs, csqt6 for csVisOpenGL) come with it, each in the version of that
+release, and so do the packages of Ubuntu the libraries need. Then `csorchestrator generate github`. See the
+`csorchestrator-usage` skill of the `csorchestrator` plugin. The packages land in
+`_csw/libs/<variant>`, which the csCMake presets put in `CMAKE_PREFIX_PATH`.
 
 Release versions: the [csfoundation releases](https://github.com/cscosine/csfoundation/releases) (each library also
 has its own semver tag on the commit built). Changing a library itself: its repository, built and validated by
