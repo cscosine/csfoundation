@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "csorchestrator: check out everything",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/csorchestrator",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/csorchestrator.exe"
+      },
+      "args": [
+        "--recipe",
+        "${workspaceFolder}/csfoundation_project.py",
+        "run",
+        "-p",
+        "checkout"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "csorchestrator: check out and build",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/csorchestrator",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/csorchestrator.exe"
+      },
+      "args": [
+        "--recipe",
+        "${workspaceFolder}/csfoundation_project.py",
+        "run",
+        "-p",
+        "checkout-build"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "csorchestrator: build",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/csorchestrator",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/csorchestrator.exe"
+      },
+      "args": [
+        "--recipe",
+        "${workspaceFolder}/csfoundation_project.py",
+        "run",
+        "-p",
+        "build"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "csorchestrator: open the GUI",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/csorchestrator",
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/csorchestrator.exe"
+      },
+      "args": [
+        "--recipe",
+        "${workspaceFolder}/csfoundation_project.py",
+        "gui"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

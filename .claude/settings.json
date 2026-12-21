@@ -1,0 +1,16 @@
+{
+  "extraKnownMarketplaces": {
+    "cscosine": {
+      "source": {
+        "source": "github",
+        "repo": "cscosine/.github"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "cs-org@cscosine": true,
+    "cscmake@cscosine": true,
+    "csorchestrator@cscosine": true,
+    "csfoundation@cscosine": true
+  }
+}

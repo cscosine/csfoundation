@@ -1,0 +1,237 @@
+# csfoundation
+
+The base C++ libraries: core, Lie groups, cameras, OpenGL visualisation
+
+Automated cross-platform build system and CI pipeline recipe for the **base C++ libraries** (csCore, csLie, csCamera) of the cscosine ecosystem, powered by [**csorchestrator**](https://github.com/cscosine/csorchestrator).
+
+---
+
+<!-- cs-template:begin (this block is owned by cs-project-template: do not edit; the rest of the file is the project's) -->
+## Getting started
+
+Requires Python 3.11 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+./setup.sh                    # Windows: .\setup.ps1
+source .venv/bin/activate     # Windows: .\.venv\Scripts\Activate.ps1
+```
+
+`setup.sh` creates `.venv`, installs the project with its development tools and csorchestrator, and installs the
+pre-commit hooks. It installs with uv, which is faster than pip and keeps each package once on the disk for all the
+projects. Without uv: `./setup.sh --pip` (Windows: `.\setup.ps1 -Pip`).
+
+Another csorchestrator than the pinned one: `./setup.sh --csorchestrator=<tag, branch or folder of a local clone>`
+(Windows: `.\setup.ps1 -CsOrchestrator <...>`).
+
+The recipe, `csfoundation_project.py`, says what is built and released. The GitHub workflow is generated from it, by a
+pre-commit hook at every commit.
+
+```bash
+csorchestrator run            # builds it here
+csorchestrator gui            # the same from a window
+```
+
+For everything else (part of a build, work on a library, change the recipe, make a release) refer to the csorchestrator
+[documentation](https://cscosine.github.io/csorchestrator/) and [README](https://github.com/cscosine/csorchestrator#readme).
+
+Checks and tests:
+
+```bash
+pre-commit run --all-files
+pytest                        # --run-all: every test, as CI; --run=<marker>: an opt-in group (tests/conftest.py)
+```
+
+The shared files (setup, checks, CI, agent rules) come from
+[cs-project-template](https://github.com/cscosine/cs-project-template); to bring them to its latest version, on a
+branch: `copier update --defaults`.
+
+## Working in VS Code
+
+```bash
+./open-code.sh [filter]       # Windows: .\open-code.ps1 [filter]
+```
+
+It opens VS Code on a build made by `csorchestrator run`; the filter, a part of its name (`gcc`),
+chooses among several. For the first time in a window, the tests and the debugger refer to
+[Working in VS Code](https://github.com/cscosine/cs-project-template/blob/main/docs/vscode.md).
+<!-- cs-template:end -->
+
+## Overview
+
+**csfoundation** builds the cscosine base C++ libraries from source on Linux, macOS and Windows (`x64` and `arm64`) and
+releases them as binary packages. The recipe, [`csfoundation_project.py`](csfoundation_project.py), is written with
+csorchestrator's project API; the GitHub workflow
+([`.github/workflows/csfoundation.yml`](.github/workflows/csfoundation.yml)) is generated from it.
+
+```bash
+csorchestrator --recipe csfoundation_project.py describe         # what each step does
+csorchestrator --recipe csfoundation_project.py run              # the variants of this machine
+csorchestrator --recipe csfoundation_project.py generate github  # the workflow, after a change of the recipe
+```
+
+---
+
+## Architecture & Build Pipeline
+
+### Version
+
+The project version is the one of [`pyproject.toml`](pyproject.toml). The tag `v0.1.0-rc1` builds
+every variant and publishes a pre-release; `v0.1.0`, on the same commit, publishes the files of the last candidate as the
+final release, nothing built again.
+
+### What a run does
+
+1. **System packages** (Ubuntu): csCore uses OpenMP and clang needs `libomp-dev`; csVisOpenGL finds OpenGL
+   (`libgl1-mesa-dev`, `libopengl-dev`, `mesa-common-dev`), and Qt has packages of its own. A local run stops here with the command
+   to install what is missing; a runner installs it, before the builds.
+2. **Checkouts**: csCMake (the tag of the recipe) into `<workspace>/src/csCMake`, where the libraries' presets find it,
+   and every library into `<workspace>/src/<name>`.
+3. **Packages of third_party_base_libs and csqt6**: the ones the recipe names and those they depend on, for the variant,
+   from their GitHub releases into `<workspace>/downloads`, then unpacked into `<workspace>/libs/<variant>/<package>`.
+4. **Builds**, in every variant, each library after the ones it depends on: configure, then build, install and test each
+   configuration, into `<workspace>/build/<variant>/<name>` (csCore: the variant's short name, for the path length limit
+   of Windows) and `<workspace>/install/<variant>/<name>`.
+5. **Deployment**: csVisOpenGL's sample with the Qt it needs, a folder that runs on another machine, archived. The
+   workflow then runs it from its archive (`--smoke`; on Linux on a virtual screen): it passes when its view has an
+   OpenGL 4.1 context. Here: `run -p smoke`.
+6. **Samples**: each library has one, `sample/` in its repository. In every variant it is built alone on a clean machine
+   (the system, the compiler, CMake, Ninja), against the packages just made, and started on another one: Ubuntu and
+   Windows in a container, macOS without Homebrew. A failure there is a package of the system, or a dependency, that the
+   libraries need and do not declare. Here: `run -p smoke`, after a `run`; Ubuntu's containers need Docker.
+7. **Release**: in every variant, a package of each library and the variant's record, into
+   `<workspace>/release/<variant>`; then all merged into `<workspace>/release/<project>-<version>`, the manifest and the
+   archives.
+
+The workspace is `_csw/`, locally and on GitHub. The workflow has a job per variant, then `Assemble release`, which
+merges their packages (an artifact of the run), then `Publish GitHub release`, only in a run of the version's tag.
+
+### Included Libraries
+
+Built from `cscosine/<repo>`, at the ref of [`csfoundation_project.py`](csfoundation_project.py) (the
+`main` of each; a release's manifest has the commits), in the configurations debug, release, relWithDebInfo and paranoid.
+
+| Repository | Kind | csCMake layout |
+|---|---|---|
+| csCore | header-only, a component per concern (`core`, `math`, `language`, ...) | `src-short` |
+| csLie | header-only | `src` |
+| csCamera | compiled (static) | `src` |
+| csVisOpenGL | compiled (static), components `csVisOpenGL`, `renderers`, `painters`; Qt 6 | `src` |
+
+### Library Dependency Graph
+
+From the `cs_find_package` calls of each library.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "basis"}} }%%
+graph TD
+    %% A --> B: A depends on B; dotted: tests only
+    classDef consumer fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    classDef leaf    fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+
+    subgraph first_party["Built here"]
+        csLie["csLie"]
+        csCamera["csCamera"]
+        csVisOpenGL["csVisOpenGL"]
+        csCore["csCore"]
+    end
+
+    subgraph qt["Package of csqt6"]
+        qt6["qt6"]
+    end
+
+    subgraph precompiled["Packages of third_party_base_libs"]
+        eigen3["eigen3"]
+        fmt["fmt"]
+        fmt_eigen["fmt-eigen"]
+        libassert["libassert"]
+        cpptrace["cpptrace"]
+        zstd["zstd"]
+        tl_expected["tl-expected"]
+        namedtype["NamedType"]
+        catch2["Catch2"]
+    end
+
+    csLie --> csCore
+    csCamera --> csCore
+    csVisOpenGL --> csCore
+    csVisOpenGL --> qt6
+    csLie --> eigen3
+    csCamera --> eigen3
+    csVisOpenGL --> eigen3
+    csLie -. "tests only" .-> catch2
+    csCamera -. "tests only" .-> catch2
+    csVisOpenGL -. "tests only" .-> catch2
+
+    csCore --> eigen3
+    csCore --> fmt
+    csCore --> fmt_eigen
+    csCore --> libassert
+    csCore --> tl_expected
+    csCore --> namedtype
+    csCore --> catch2
+
+    fmt_eigen --> eigen3
+    fmt_eigen --> fmt
+    libassert --> cpptrace
+    cpptrace --> zstd
+
+    class csCore,csLie,csCamera,csVisOpenGL consumer;
+    class eigen3,fmt,fmt_eigen,libassert,cpptrace,zstd,catch2,namedtype,tl_expected,qt6 leaf;
+```
+
+- `csCore` depends on Catch2 not only for its tests: its installed `testUtils` component is built on it.
+- `cpptrace` and `zstd` are not named by the recipe: they come with `libassert`.
+- `csCMake` is the build tooling, found at configure time: checked out, not built, not in the release.
+
+---
+
+## Supported Build Matrix
+
+csorchestrator's default variants (`cscmake.default_variants()`), each a GitHub-hosted runner:
+
+| OS | Version | Architecture | Compiler | Generator |
+|---|---|---|---|---|
+| **Linux** | Ubuntu 22.04 | `x64` | GCC (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 22.04 | `x64` | Clang (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 22.04 | `arm64` | GCC (default) | Ninja |
+| **Linux** | Ubuntu 22.04 | `arm64` | Clang (default) | Ninja |
+| **Linux** | Ubuntu 24.04 | `x64` | GCC (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 24.04 | `x64` | Clang (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 24.04 | `arm64` | GCC (default) | Ninja |
+| **Linux** | Ubuntu 24.04 | `arm64` | Clang (default) | Ninja |
+| **Linux** | Ubuntu 26.04 | `x64` | GCC (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 26.04 | `x64` | Clang (default) | Ninja Multi-Config |
+| **Linux** | Ubuntu 26.04 | `arm64` | GCC (default) | Ninja |
+| **Linux** | Ubuntu 26.04 | `arm64` | Clang (default) | Ninja |
+| **macOS** | macOS 15 | `arm64` | Apple Clang | Ninja Multi-Config |
+| **macOS** | macOS 15 | `arm64` | Apple Clang | Xcode |
+| **macOS** | macOS 26 | `arm64` | Apple Clang | Ninja Multi-Config |
+| **macOS** | macOS 26 | `arm64` | Apple Clang | Xcode |
+| **Windows** | Windows 10 | `x64` | MSVC 2022 (v17) | Visual Studio 17 2022 |
+| **Windows** | Windows 10 | `x64` | MSVC 2026 (v18) | Visual Studio 18 2026 |
+| **Windows** | Windows 10 | `x64` | MSVC-Clang (v17) | Visual Studio 17 2022 |
+| **Windows** | Windows 10 | `x64` | MSVC-Clang (v18) | Visual Studio 18 2026 |
+
+macOS: the binaries run on macOS 13.3 and newer (`CMAKE_OSX_DEPLOYMENT_TARGET` of the csCMake presets), csVisOpenGL's on
+14.4 and newer (Qt 6.12's minimum). The runners
+of Ubuntu 26.04 (`ubuntu-26.04`, `ubuntu-26.04-arm`) are newer than the actionlint release of pre-commit:
+[`.github/actionlint.yaml`](.github/actionlint.yaml).
+
+---
+
+## Repository Structure
+
+```text
+csfoundation/
+├── csfoundation_project.py            # The recipe (csorchestrator's project API): libraries, builds, variants
+├── .github/workflows/
+│   └── csfoundation.yml               # [Generated] its GitHub workflow (a pre-commit hook keeps it current)
+├── agent-plugin/                      # Claude plugin of the cscosine marketplace (skill csfoundation-libs)
+├── .claude/skills/
+│   └── csfoundation-orchestrator-recipe/ # Agent skill: changing the recipe, regenerating the workflow
+├── pyproject.toml                     # Version, Ruff, MyPy and Pytest configuration
+├── setup.sh / setup.ps1               # Environment bootstrap: the venv with csorchestrator
+├── open-code.sh / open-code.ps1       # VS Code inside the virtualenv
+├── .pre-commit-config.yaml            # Pre-commit checks (Ruff, MyPy, Actionlint, the workflow regenerated)
+└── tests/
+```
